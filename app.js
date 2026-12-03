@@ -1,3 +1,16 @@
+function uploadTex(im){
+  const max = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
+  let src = im;
+  if(im.width > max || im.height > max){
+    const k = Math.min(max / im.width, max / im.height);
+    const c = document.createElement("canvas");
+    c.width = Math.floor(im.width * k); c.height = Math.floor(im.height * k);
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    src = c;
+  }
+  gl.bindTexture(gl.TEXTURE_2D, tx);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+}
 let SCENES = [], isLocal = false, adminOpen = false, idx = 0;
 let autoRot = true, invertDrag = true, lon = 0, lat = 0, fov = 75, drag = false, sx = 0, sy = 0, slon = 0, slat = 0;
 let scale = 1, ix = 0, iy = 0, idrag = false, isx = 0, isy = 0;
@@ -40,8 +53,8 @@ function loadScene(i){
   const b = document.getElementById("modeBadge");
   if(s.type==="pano"){
     b.textContent="360°"; b.className="badge-360"; rotBtn.style.display="inline-block"; invBtn.style.display="inline-block"; ivp.style.display="none"; stage.style.display="flex";
-    if(cache[s.file]){ gl.bindTexture(gl.TEXTURE_2D,tx); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cache[s.file]); loader.classList.add("hidden"); }
-    else { loader.classList.remove("hidden"); const im=new Image(); im.onload=()=>{ cache[s.file]=im; gl.bindTexture(gl.TEXTURE_2D,tx); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im); loader.classList.add("hidden"); }; im.src=s.file; }
+    if(cache[s.file]){ uploadTex(cache[s.file]); loader.classList.add("hidden"); }
+    else { loader.classList.remove("hidden"); const im=new Image(); im.onload=()=>{ cache[s.file]=im; uploadTex(im); loader.classList.add("hidden"); }; im.src=s.file; }
   } else {
     b.textContent="HD"; b.className="badge-hd"; rotBtn.style.display="none"; invBtn.style.display="none"; stage.style.display="none"; ivp.style.display="flex"; hsLayer.innerHTML="";
     loader.classList.remove("hidden"); rImg.onload=()=>loader.classList.add("hidden"); rImg.src=s.file;
