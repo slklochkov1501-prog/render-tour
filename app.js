@@ -131,3 +131,18 @@ document.getElementById("saveBtn").onclick = async()=>{ SCENES.forEach((s,i)=>s.
 document.getElementById("publishBtn").onclick = async()=>{ const st=document.getElementById("adminStatus"); st.textContent="Сборка оптимизированной версии..."; const r=await fetch("/api/publish",{method:"POST"}).then(x=>x.json()); st.textContent=`Готово! Папка publish (${r.count} сцен)`; };
 (function loop(){ if(SCENES[idx]?.type==="pano"){ if(autoRot&&!drag) lon+=.06; gl.uniform1f(uLo,lon*Math.PI/180); gl.uniform1f(uLa,lat*Math.PI/180); gl.uniform1f(uFv,fov); gl.uniform1f(uAs,canvas.width/canvas.height); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); updateHotspots(); } requestAnimationFrame(loop); })();
 (async()=>{ try{ const r=await fetch("/api/scenes"); if(r.ok){ const d=await r.json(); SCENES=d.scenes; isLocal=true; document.getElementById("adminToggleBtn").style.display="inline-block"; } else throw 0; } catch(e){ SCENES=await fetch("scenes.json").then(x=>x.json()); } loadScene(0); })();
+
+let dockTimer = null;
+const dockEl = document.getElementById("dock");
+function showDock(){
+  dockEl.classList.remove("autohide");
+  clearTimeout(dockTimer);
+  if(!adminOpen && !dockEl.matches(":hover")){
+    dockTimer = setTimeout(() => { if(!adminOpen && !dockEl.matches(":hover")) dockEl.classList.add("autohide"); }, 2500);
+  }
+}
+addEventListener("pointermove", showDock);
+addEventListener("pointerdown", showDock);
+dockEl.addEventListener("mouseenter", () => { clearTimeout(dockTimer); dockEl.classList.remove("autohide"); });
+dockEl.addEventListener("mouseleave", showDock);
+showDock();
