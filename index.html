@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>360° Виртуальный тур и рендеры</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="loader"><div class="spinner"></div><div id="loaderText">Загрузка...</div></div>
+  <div class="topbar">
+    <div class="card">
+      <span id="modeBadge" class="badge-360">360°</span>
+      <div><h1 id="sceneTitle">Панорама 360°</h1><p id="sceneMeta"></p></div>
+    </div>
+    <div class="card">
+      <button id="autoRotateBtn" class="btn active" title="Автовращение">⟳ Вращение</button>
+      <button id="invertBtn" class="btn" title="Инверсия управления мышью">⇄ Инверсия</button>
+      <button id="zoomInBtn" class="btn">＋</button>
+      <button id="zoomOutBtn" class="btn">－</button>
+      <button id="resetBtn" class="btn">⌖ Сброс</button>
+      <button id="adminToggleBtn" class="btn" style="display:none">⚙ Редактор</button>
+      <button id="fsBtn" class="btn">⛶</button>
+    </div>
+  </div>
+  <button id="prevBtn" class="nav-arrow">❮</button>
+  <button id="nextBtn" class="nav-arrow">❯</button>
+  <div id="stage"><canvas id="glCanvas"></canvas><div id="hotspotLayer"></div></div>
+  <div id="imageViewport"><img id="renderImg" alt="Render"></div>
+  <div id="dock" class="dock"></div>
+  <aside id="adminPanel" class="admin-panel">
+    <div class="admin-head">
+      <h2>Редактор тура</h2>
+      <button id="closeAdminBtn" class="btn">✕</button>
+    </div>
+    <div class="admin-body">
+      <div class="admin-group">
+        <label>Название сцены</label>
+        <input id="edTitle" type="text">
+        <label>Описание (подзаголовок)</label>
+        <input id="edDesc" type="text" placeholder="Например: Вид на гостиную">
+        <div class="row">
+          <div style="flex:1"><label>Тип</label><select id="edType"><option value="pano">360° Панорама</option><option value="image">HD Рендер</option></select></div>
+          <div style="flex:1"><label>Видимость</label><select id="edHidden"><option value="0">Показывать</option><option value="1">Скрыть</option></select></div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="moveUpBtn" class="btn" style="flex:1">↑ Выше</button>
+          <button id="moveDownBtn" class="btn" style="flex:1">↓ Ниже</button>
+          <button id="setStartBtn" class="btn" style="flex:1">★ Старт. вид</button>
+        </div>
+      </div>
+      <div class="admin-group">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <label style="margin:0">Точки перехода (Hotspots)</label>
+          <button id="addHotspotBtn" class="btn">+ Точка в центр</button>
+        </div>
+        <div id="hotspotList" class="hs-list"></div>
+      </div>
+      <div class="admin-group">
+        <label>Файлы и автообновление</label>
+        <div class="row">
+          <button id="scanBtn" class="btn" style="flex:1">↻ Сканировать папку</button>
+          <label class="btn" style="flex:1;text-align:center">+ Загрузить<input id="fileInput" type="file" multiple accept="image/*" hidden></label>
+        </div>
+      </div>
+      <div class="admin-group">
+        <button id="saveBtn" class="btn primary" style="width:100%">💾 Сохранить изменения</button>
+        <button id="publishBtn" class="btn publish" style="width:100%;margin-top:8px">🚀 Собрать для публикации (publish/)</button>
+        <div id="adminStatus" class="status-msg"></div>
+      </div>
+    </div>
+  </aside>
+  <script src="app.js"></script>
+</body>
+</html>
